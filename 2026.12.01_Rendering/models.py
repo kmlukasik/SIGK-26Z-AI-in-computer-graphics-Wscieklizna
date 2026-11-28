@@ -1,8 +1,8 @@
-"""Modele cGAN do neuralnego renderingu (model oswietlenia Phonga).
+"""cGAN models for neural rendering (Phong illumination model).
 
-Generator: U-Net 128x128. Na kazdej skali dolaczane sa mapy pozycji wzgledem kuli
-oraz wektor warunkujacy rozprowadzony na wszystkie piksele.
-Dyskryminator: PatchGAN z normalizacja spektralna.
+Generator: 128x128 U-Net. At every scale the maps of pixel positions relative to the sphere
+and the conditioning vector (broadcast over all pixels) are concatenated to the features.
+Discriminator: PatchGAN with spectral normalization.
 """
 import torch
 import torch.nn as nn
@@ -12,7 +12,7 @@ SN = nn.utils.spectral_norm
 
 
 def cond_planes(maps, cond, size):
-    """Mapy (B,3,H,W) + wektor warunkujacy (B,C) rozprowadzony przestrzennie, na rozdzielczosci `size`."""
+    """Maps (B,3,H,W) + conditioning vector (B,C) broadcast spatially, at resolution `size`."""
     m = maps if maps.shape[-1] == size else F.interpolate(
         maps, size=(size, size), mode='bilinear', align_corners=False)
     c = cond[:, :, None, None].expand(-1, -1, size, size)
@@ -31,7 +31,7 @@ class ConvBlock(nn.Module):
 
 
 class Generator(nn.Module):
-    """(cond, maps) -> obraz RGBA (B,4,128,128): RGB w [-1,1] (tanh), alfa w [0,1] (sigmoid)."""
+    """(cond, maps) -> RGBA image (B,4,128,128): RGB in [-1,1] (tanh), alpha in [0,1] (sigmoid)."""
 
     def __init__(self, cond_dim, base=32):
         super().__init__()
@@ -68,7 +68,7 @@ class Generator(nn.Module):
 
 
 class Discriminator(nn.Module):
-    """PatchGAN: (image RGBA, cond, maps) -> mapa ocen 16x16."""
+    """PatchGAN: (RGBA image, cond, maps) -> 16x16 map of patch scores."""
 
     def __init__(self, cond_dim, base=64):
         super().__init__()
