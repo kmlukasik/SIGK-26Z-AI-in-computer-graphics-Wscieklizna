@@ -1,0 +1,18 @@
+torch
+numpy
+pandas
+matplotlib
+pillow
+scikit-learn
+scikit-image
+scipy
+opencv-python
+lpips
+flip-evaluator
+jupyter
+
+# Optional - renderer (only to generate a new dataset / section 13):
+# moderngl
+# moderngl-window
+# pyrr
+# PyWavefront
