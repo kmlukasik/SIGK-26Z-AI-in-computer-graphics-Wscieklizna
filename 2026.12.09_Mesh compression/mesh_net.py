@@ -106,7 +106,10 @@ def simplify_with_net(model, V, Fc, target_faces, device, use_offsets=True, max_
     kmax = min(len(V), max(50, int(0.5 * len(V))))
     order = MS.fps_order(V, kmax, weights=w)
     v, f, info = MS.simplify_to_faces(V, Fc, order, target_faces, 'keep')
+    disp = np.zeros_like(v)
     if use_offsets:
         idx = info['orig_index']
-        v = v + off.double().cpu().numpy()[idx] * scale[idx][:, None]
+        disp = off.double().cpu().numpy()[idx] * scale[idx][:, None]
+        v = v + disp
+    info['disp'] = disp                      # applied vertex displacement (v - disp = mesh without offsets)
     return v, f, info
