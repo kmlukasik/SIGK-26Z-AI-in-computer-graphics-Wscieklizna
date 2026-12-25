@@ -1,0 +1,4 @@
+data/data/
+data/*.txt
+data/*.part
+.ipynb_checkpoints/
